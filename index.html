@@ -1,0 +1,351 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penghitung Klik Interaktif</title>
+    <!-- Memuat Tailwind CSS untuk styling modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pop': 'pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        'float-up': 'floatUp 0.8s ease-out forwards',
+                    },
+                    keyframes: {
+                        pop: {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.12)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        floatUp: {
+                            '0%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                            '100%': { opacity: '0', transform: 'translateY(-45px) scale(1.2)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header Sederhana -->
+    <header class="w-full py-5 px-6 flex justify-between items-center max-w-4xl mx-auto">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 9l5 12 1.774-5.226L21 14 9 9z"/>
+                    <path d="M16.071 16.071l4.243 4.243"/>
+                    <path d="M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/>
+                </svg>
+            </div>
+            <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">KlikHitung</span>
+        </div>
+
+        <!-- Indikator Penyimpanan Otomatis -->
+        <div id="save-badge" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 transition-opacity duration-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Tersimpan Otomatis</span>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow flex items-center justify-center px-4 py-6">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/60 dark:shadow-black/40 border border-slate-100 dark:border-slate-800 p-6 sm:p-10 text-center relative overflow-hidden">
+            
+            <!-- Dekorasi Latar Belakang Halus -->
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-purple-500/10 dark:bg-purple-500/5 rounded-full blur-2xl pointer-events-none"></div>
+
+            <!-- Label Atas -->
+            <p class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">
+                Total Hitungan Klik
+            </p>
+
+            <!-- Area Tampilan Angka Utama -->
+            <div class="relative my-6 sm:my-8 flex items-center justify-center min-h-[120px]">
+                <div id="counter-display" class="text-7xl sm:text-8xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums select-none transition-colors duration-200">
+                    0
+                </div>
+                <!-- Container untuk efek angka melayang (+1 / -1) -->
+                <div id="floating-container" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+            </div>
+
+            <!-- Tombol Utama (+1) -->
+            <div class="mb-6">
+                <button id="btn-increment" type="button" aria-label="Tambah satu klik"
+                    class="group relative w-full py-5 px-6 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-95 text-white font-bold text-xl sm:text-2xl shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/40 transition-all duration-150 flex items-center justify-center gap-3 cursor-pointer focus:outline-none focus:ring-4 focus:ring-indigo-500/30 select-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 transition-transform duration-150 group-hover:scale-110 group-active:scale-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Tambah Klik (+1)</span>
+                </button>
+            </div>
+
+            <!-- Tombol Sekunder (-1 dan Reset) -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                <!-- Tombol Kurang (-1) -->
+                <button id="btn-decrement" type="button" aria-label="Kurangi satu klik"
+                    class="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 text-slate-700 dark:text-slate-200 font-semibold text-base transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-400/40 select-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Kurang (-1)</span>
+                </button>
+
+                <!-- Tombol Reset -->
+                <button id="btn-reset" type="button" aria-label="Atur ulang hitungan ke nol"
+                    class="py-3.5 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 active:scale-95 text-rose-600 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/40 font-semibold text-base transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-500/30 select-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    <span>Reset</span>
+                </button>
+            </div>
+
+            <!-- Petunjuk Shortcut Keyboard -->
+            <div class="mt-8 pt-5 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-400 dark:text-slate-500 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+                <span>Pintasan: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">Spasi</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">+</kbd> tambah</span>
+                <span><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">-</kbd> kurang</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Konfirmasi Reset Kustom (Pengganti confirm() bawaan browser) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity duration-200">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl transform transition-all scale-100 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Reset Hitungan?</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
+                Hitungan saat ini akan dikembalikan menjadi <strong>0</strong>. Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button id="modal-cancel" type="button" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button id="modal-confirm" type="button" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm shadow-md shadow-rose-600/20 transition-colors cursor-pointer">
+                    Ya, Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full py-4 text-center text-xs text-slate-400 dark:text-slate-600">
+        Data hitungan disimpan secara lokal di browser Anda.
+    </footer>
+
+    <!-- Logika JavaScript Interaktif -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Kunci penyimpanan di localStorage
+            const STORAGE_KEY = 'klik_hitung_total_count';
+
+            // Referensi elemen DOM
+            const counterDisplay = document.getElementById('counter-display');
+            const floatingContainer = document.getElementById('floating-container');
+            const btnIncrement = document.getElementById('btn-increment');
+            const btnDecrement = document.getElementById('btn-decrement');
+            const btnReset = document.getElementById('btn-reset');
+            
+            // Referensi elemen Modal Konfirmasi
+            const resetModal = document.getElementById('reset-modal');
+            const modalCancel = document.getElementById('modal-cancel');
+            const modalConfirm = document.getElementById('modal-confirm');
+
+            // State jumlah klik
+            let count = 0;
+
+            /**
+             * Memuat data hitungan dari localStorage saat halaman dibuka
+             */
+            function loadCount() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved !== null && !isNaN(parseInt(saved, 10))) {
+                        count = parseInt(saved, 10);
+                    }
+                } catch (error) {
+                    console.warn('Gagal membaca dari localStorage:', error);
+                }
+                updateDisplay(false);
+            }
+
+            /**
+             * Menyimpan data hitungan terbaru ke localStorage
+             */
+            function saveCount() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, count.toString());
+                } catch (error) {
+                    console.warn('Gagal menyimpan ke localStorage:', error);
+                }
+            }
+
+            /**
+             * Memperbarui tampilan angka di layar dan memicu animasi
+             * @param {boolean} animate - Apakah harus memicu animasi pop
+             */
+            function updateDisplay(animate = true) {
+                // Format angka dengan pemisah ribuan (contoh: 1.000)
+                counterDisplay.textContent = count.toLocaleString('id-ID');
+
+                // Sesuaikan ukuran font jika angka sangat panjang
+                const length = counterDisplay.textContent.length;
+                counterDisplay.classList.remove('text-7xl', 'sm:text-8xl', 'text-5xl', 'sm:text-6xl', 'text-4xl', 'sm:text-5xl');
+                if (length > 9) {
+                    counterDisplay.classList.add('text-4xl', 'sm:text-5xl');
+                } else if (length > 6) {
+                    counterDisplay.classList.add('text-5xl', 'sm:text-6xl');
+                } else {
+                    counterDisplay.classList.add('text-7xl', 'sm:text-8xl');
+                }
+
+                // Trigger animasi pop pada angka utama
+                if (animate) {
+                    counterDisplay.classList.remove('animate-pop');
+                    // Memaksa browser melakukan reflow agar animasi dapat diulang cepat
+                    void counterDisplay.offsetWidth;
+                    counterDisplay.classList.add('animate-pop');
+                }
+
+                // Nonaktifkan tombol kurang jika hitungan sudah 0
+                if (count <= 0) {
+                    btnDecrement.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    btnDecrement.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+
+            /**
+             * Membuat efek partikel teks melayang (+1 atau -1) saat tombol ditekan
+             * @param {string} text - Teks yang ditampilkan ('+1' atau '-1')
+             * @param {string} colorClass - Kelas warna Tailwind
+             */
+            function spawnFloatingIndicator(text, colorClass) {
+                const el = document.createElement('span');
+                el.textContent = text;
+                el.className = `absolute font-extrabold text-2xl sm:text-3xl ${colorClass} animate-float-up select-none`;
+                
+                // Sedikit variasi posisi horizontal acak agar terlihat dinamis saat diklik cepat
+                const randomOffset = Math.floor(Math.random() * 60) - 30;
+                el.style.transform = `translateX(${randomOffset}px)`;
+                el.style.left = `calc(50% + ${randomOffset}px)`;
+                el.style.top = '15%';
+
+                floatingContainer.appendChild(el);
+
+                // Hapus elemen setelah animasi selesai
+                setTimeout(() => {
+                    el.remove();
+                }, 800);
+            }
+
+            /**
+             * Menambah hitungan (+1)
+             */
+            function increment() {
+                count += 1;
+                saveCount();
+                updateDisplay(true);
+                spawnFloatingIndicator('+1', 'text-indigo-500 dark:text-indigo-400');
+            }
+
+            /**
+             * Mengurangi hitungan (-1), minimal 0
+             */
+            function decrement() {
+                if (count > 0) {
+                    count -= 1;
+                    saveCount();
+                    updateDisplay(true);
+                    spawnFloatingIndicator('-1', 'text-rose-500 dark:text-rose-400');
+                }
+            }
+
+            /**
+             * Membuka modal konfirmasi reset
+             */
+            function openResetModal() {
+                if (count === 0) return; // Tidak perlu reset jika sudah 0
+                resetModal.classList.remove('hidden');
+                resetModal.classList.add('flex');
+            }
+
+            /**
+             * Menutup modal konfirmasi reset
+             */
+            function closeResetModal() {
+                resetModal.classList.add('hidden');
+                resetModal.classList.remove('flex');
+            }
+
+            /**
+             * Mengeksekusi reset hitungan ke 0
+             */
+            function confirmReset() {
+                count = 0;
+                saveCount();
+                updateDisplay(true);
+                closeResetModal();
+            }
+
+            // Event Listeners untuk Tombol
+            btnIncrement.addEventListener('click', increment);
+            btnDecrement.addEventListener('click', decrement);
+            btnReset.addEventListener('click', openResetModal);
+
+            // Event Listeners untuk Modal
+            modalCancel.addEventListener('click', closeResetModal);
+            modalConfirm.addEventListener('click', confirmReset);
+            resetModal.addEventListener('click', (e) => {
+                if (e.target === resetModal) {
+                    closeResetModal();
+                }
+            });
+
+            // Dukungan Pintasan Keyboard (Spasi / Panah Atas / + untuk tambah, - / Panah Bawah untuk kurang)
+            document.addEventListener('keydown', (e) => {
+                // Abaikan jika modal sedang terbuka
+                if (!resetModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeResetModal();
+                    return;
+                }
+
+                if (e.key === ' ' || e.key === '+' || e.key === '=' || e.key === 'ArrowUp') {
+                    // Cegah scroll halaman saat menekan Spasi jika tombol tidak sedang fokus
+                    if (document.activeElement !== btnIncrement && document.activeElement !== btnDecrement && document.activeElement !== btnReset) {
+                        e.preventDefault();
+                        increment();
+                    }
+                } else if (e.key === '-' || e.key === '_' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    decrement();
+                }
+            });
+
+            // Inisialisasi awal
+            loadCount();
+        });
+    </script>
+</body>
+</html>
+```
